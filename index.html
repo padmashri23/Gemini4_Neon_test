@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEBULA RUNNER: ESCAPE THE SINGULARITY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+  <div id="cockpit-damage-overlay"></div>
+  <div id="reticle"><div class="ring"></div><div class="dot"></div></div>
+  <div id="lock-overlay"></div>
+  <div id="graze-popup">+GRAZE!</div>
+  <div id="tactical-banner">SECTOR 01 // ACCRETION RIM</div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="overlay">
+    <div class="loader-ring"></div>
+    <div id="loading-text" class="loading-text">SYNTHESIZING PBR HULLS &amp; RELATIVISTIC SHADERS...</div>
+  </div>
+
+  <!-- Main Menu & Starfighter Hangar -->
+  <div id="main-menu" class="overlay hidden">
+    <div class="attract-pill">AUTOPILOT LIVE // CINEMATIC HARD SCI-FI</div>
+    <div id="menu-best-pill" class="highscore-pill">BEST: 0</div>
+
+    <div class="title-block">
+      <div class="game-title">NEBULA RUNNER</div>
+      <div class="game-subtitle">ESCAPE THE SINGULARITY</div>
+      <div class="game-tagline">SURVIVE. COLLECT. DESTROY. ESCAPE.</div>
+    </div>
+
+    <div class="menu-bottom">
+      <div class="hangar-panel">
+        <div class="hangar-tabs">
+          <button class="hangar-tab active" data-class="INTERCEPTOR">INTERCEPTOR</button>
+          <button class="hangar-tab" data-class="VANGUARD">VANGUARD</button>
+          <button class="hangar-tab" data-class="PHANTOM">PHANTOM</button>
+        </div>
+        <div id="hangar-desc" class="hangar-desc">Weathered gunmetal heavy interceptor. Quad ion-blue thrusters &amp; rapid twin pulse cannons.</div>
+        <div class="hangar-stats">
+          <div>
+            <div class="h-stat-label">SPEED</div>
+            <div class="h-stat-bar"><div id="stat-speed" class="h-stat-fill" style="width:92%;"></div></div>
+          </div>
+          <div>
+            <div class="h-stat-label">ARMOR</div>
+            <div class="h-stat-bar"><div id="stat-armor" class="h-stat-fill" style="width:68%;"></div></div>
+          </div>
+          <div>
+            <div class="h-stat-label">FIREPOWER</div>
+            <div class="h-stat-bar"><div id="stat-power" class="h-stat-fill" style="width:80%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn btn-primary">LAUNCH MISSION</button>
+        <div class="btn-row">
+          <button id="btn-howto" class="btn">HOW TO PLAY</button>
+          <button id="btn-menu-quality" class="btn">QUALITY: HIGH</button>
+          <button id="btn-menu-mute" class="btn">AUDIO: ON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="howto-modal" class="overlay hidden" style="background: rgba(7, 9, 13, 0.8);">
+    <div class="glass-panel">
+      <h2 class="panel-title">FLIGHT MANUAL // TACTICAL SYSTEMS</h2>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <h3>FLIGHT &amp; WEAPONS</h3>
+          <ul>
+            <li><span class="key-badge">WASD / ARROWS</span> Maneuver &amp; Bank</li>
+            <li><span class="key-badge">MOUSE</span> Aim Reticle</li>
+            <li><span class="key-badge">SPACE / L-CLICK</span> Primary Cannons</li>
+            <li><span class="key-badge">HOLD R-CLICK / E</span> Multi-Target Lock Missiles</li>
+            <li><span class="key-badge">SHIFT</span> Afterburner Boost</li>
+          </ul>
+        </div>
+        <div class="howto-card">
+          <h3>ADVANCED MANEUVERS</h3>
+          <ul>
+            <li><span class="key-badge">Q / 2x A or D</span> Deflective Barrel Roll (bounces enemy bolts!)</li>
+            <li><span class="key-badge">GRAZE</span> Skim asteroids, mines &amp; bolts for energy + multiplier</li>
+            <li><span class="key-badge">GRAVITY WELLS</span> Micro-singularities bend flight &amp; shots</li>
+          </ul>
+        </div>
+        <div class="howto-card">
+          <h3>CAMERAS &amp; SHOWCASE</h3>
+          <ul>
+            <li><span class="key-badge">V</span> Toggle 1st-Person Cockpit / 3rd-Person Cam</li>
+            <li><span class="key-badge">C</span> Cinematic Photo / Slow-Mo Orbit Mode</li>
+            <li><span class="key-badge">T</span> Live Architect Mode (WebGL Metrics &amp; Sliders)</li>
+            <li><span class="key-badge">P / ESC</span> Pause &amp; Settings</li>
+          </ul>
+        </div>
+        <div class="howto-card">
+          <h3>MISSION STRUCTURE</h3>
+          <p>Survive 3 escalating asteroid, interceptor &amp; plasma mine sectors with Mid-Warp Upgrade Drafts, dismantle the <strong>Singularity Warden's</strong> shield pylons &amp; turrets, then escape through the collapsing relativistic wormhole portal.</p>
+        </div>
+      </div>
+      <button id="btn-close-howto" class="btn btn-primary" style="max-width:280px; margin:0 auto; display:block;">RETURN TO HANGAR</button>
+    </div>
+  </div>
+
+  <!-- Mid-Warp Roguelite Upgrade Draft -->
+  <div id="upgrade-modal" class="overlay hidden" style="background: rgba(7, 9, 13, 0.76);">
+    <div class="glass-panel" style="max-width:740px; text-align:center;">
+      <div class="hud-label" style="color:var(--ion); margin-bottom:4px;">WORMHOLE TRANSIT // SYSTEM OVERCLOCK</div>
+      <h2 class="panel-title" style="margin-bottom:6px;">SELECT ONE UPGRADE MODULE</h2>
+      <div id="upgrade-grid" class="upgrade-grid"></div>
+    </div>
+  </div>
+
+  <!-- Live Architect Mode Developer Overlay (T key) -->
+  <div id="architect-panel">
+    <div class="arch-title"><span>ARCHITECT MODE // WEBGL</span><span style="cursor:pointer;" id="btn-close-arch">✕</span></div>
+    <div class="arch-metrics">
+      <div class="arch-metric">FPS <span id="arch-fps">60</span></div>
+      <div class="arch-metric">DRAW CALLS <span id="arch-calls">0</span></div>
+      <div class="arch-metric">TRIANGLES <span id="arch-tris">0</span></div>
+      <div class="arch-metric">ENTITIES <span id="arch-ents">0</span></div>
+    </div>
+    <div class="arch-slider-row">
+      <label><span>Lensing Distortion</span><span id="val-lensing">0.095</span></label>
+      <input id="sl-lensing" type="range" min="0" max="0.25" step="0.005" value="0.095" />
+    </div>
+    <div class="arch-slider-row">
+      <label><span>Optical Bloom</span><span id="val-bloom">0.52</span></label>
+      <input id="sl-bloom" type="range" min="0" max="2.0" step="0.04" value="0.52" />
+    </div>
+    <div class="arch-slider-row">
+      <label><span>Time Scale</span><span id="val-timescale">1.00x</span></label>
+      <input id="sl-timescale" type="range" min="0.1" max="2.0" step="0.05" value="1.0" />
+    </div>
+    <button id="btn-arch-wireframe" class="btn" style="padding:7px; font-size:0.68rem;">WIREFRAME: OFF</button>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pause-menu" class="overlay hidden" style="background: rgba(7, 9, 13, 0.78);">
+    <div class="glass-panel" style="max-width:420px; text-align:center;">
+      <h2 class="panel-title">SIMULATION PAUSED</h2>
+      <div class="menu-actions" style="margin:0 auto;">
+        <button id="btn-resume" class="btn btn-primary">RESUME FLIGHT</button>
+        <button id="btn-pause-cockpit" class="btn">CAMERA: 3RD PERSON</button>
+        <button id="btn-pause-quality" class="btn">QUALITY: HIGH</button>
+        <button id="btn-pause-mute" class="btn">AUDIO: ON</button>
+        <button id="btn-pause-restart" class="btn">RESTART MISSION</button>
+        <button id="btn-pause-menu" class="btn">RETURN TO HANGAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Screen -->
+  <div id="end-screen" class="overlay hidden" style="background: rgba(7, 9, 13, 0.84);">
+    <div class="glass-panel" style="max-width:600px; text-align:center;">
+      <div id="end-kicker" class="hud-label" style="color:var(--ion); font-size:0.74rem; margin-bottom:4px;">SINGULARITY ESCAPED</div>
+      <h2 id="end-title" class="panel-title" style="margin-bottom:6px;">MISSION ACCOMPLISHED</h2>
+      <div id="end-rank" class="rank-badge">S</div>
+      <div class="hud-label" style="margin-bottom:10px;">PILOT PERFORMANCE RATING</div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="hud-label">FINAL SCORE</div><div id="stat-score" class="stat-val">0</div></div>
+        <div class="stat-card"><div class="hud-label">ACCURACY</div><div id="stat-acc" class="stat-val">0%</div></div>
+        <div class="stat-card"><div class="hud-label">MAX GRAZE</div><div id="stat-graze" class="stat-val">0</div></div>
+        <div class="stat-card"><div class="hud-label">HOSTILES</div><div id="stat-kills" class="stat-val">0</div></div>
+        <div class="stat-card"><div class="hud-label">CRYSTALS</div><div id="stat-crystals" class="stat-val">0</div></div>
+        <div class="stat-card"><div class="hud-label">TIME</div><div id="stat-time" class="stat-val">0:00</div></div>
+      </div>
+
+      <div class="leaderboard-box">
+        <div class="lb-title">TOP 5 FLIGHT RECORDS (LOCAL)</div>
+        <div id="lb-rows"></div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button id="btn-download-card" class="btn btn-primary">DOWNLOAD PILOT CARD (PNG)</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-restart" class="btn">PLAY AGAIN</button>
+        <button id="btn-end-menu" class="btn">HANGAR MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo / Slow-Mo Mode Bar -->
+  <div id="photo-bar">
+    <span class="photo-hint">DRAG TO ORBIT • SCROLL TO ZOOM</span>
+    <button id="btn-photo-slowmo" class="btn">SLOW-MO: FROZEN</button>
+    <button id="btn-photo-snap" class="btn btn-primary">CAPTURE PNG</button>
+    <button id="btn-photo-exit" class="btn">EXIT (C)</button>
+  </div>
+
+  <!-- Live Gameplay HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-card">
+        <div class="hud-label">TACTICAL SCORE</div>
+        <div class="score-row">
+          <div id="hud-score">0</div>
+          <div id="hud-multiplier">x1</div>
+        </div>
+        <div id="hud-upgrades"></div>
+      </div>
+
+      <div class="hud-card sector-box">
+        <div class="sector-header">
+          <span id="hud-level-name">SECTOR 01 // ACCRETION RIM</span>
+          <span id="hud-enemy-count">HOSTILES: 0</span>
+        </div>
+        <div id="sector-bar-wrap">
+          <div class="progress-track"><div id="hud-sector-fill" class="progress-fill"></div></div>
+        </div>
+        <div id="boss-bar-wrap">
+          <div class="bar-meta" style="margin-bottom:3px; color:#f4c57a;">
+            <span>THE SINGULARITY WARDEN</span>
+            <span id="boss-hp-pct">100%</span>
+          </div>
+          <div class="progress-track"><div id="boss-hp-fill" class="progress-fill" style="width:100%;"></div></div>
+          <div id="boss-parts-row" class="boss-parts-row"></div>
+        </div>
+        <div id="escape-bar-wrap">
+          <div id="escape-timer-text">COLLAPSE IN 30.0s — ENTER PORTAL!</div>
+          <div class="progress-track" style="margin-top:4px;"><div id="escape-dist-fill" class="progress-fill" style="background:linear-gradient(90deg, #e04f3e, #f4c57a);"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-hud-cockpit" class="icon-btn" title="Cockpit View (V)">V</button>
+        <button id="btn-hud-photo" class="icon-btn" title="Photo Mode (C)">📷</button>
+        <button id="btn-hud-arch" class="icon-btn" title="Architect Mode (T)">⚙</button>
+        <button id="btn-hud-mute" class="icon-btn" title="Audio Mute">🔊</button>
+        <button id="btn-hud-pause" class="icon-btn" title="Pause (P)">⏸</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-card vitals-panel">
+        <div class="bar-row">
+          <div class="bar-meta"><span style="color:#6bd4a5;">HULL INTEGRITY</span><span id="hud-hp-text">100%</span></div>
+          <div class="bar-track"><div id="hud-hp-fill" class="progress-fill" style="width:100%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span style="color:#7fd3f4;">ION SHIELD</span><span id="hud-shield-text">25%</span></div>
+          <div class="bar-track"><div id="hud-shield-fill" class="progress-fill" style="width:25%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span style="color:#f4c57a;">AFTERBURNER</span><span id="hud-energy-text">100%</span></div>
+          <div class="bar-track"><div id="hud-energy-fill" class="progress-fill" style="width:100%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span style="color:#d4893b;">BARREL HEAT</span><span id="hud-heat-text">0%</span></div>
+          <div class="bar-track"><div id="hud-heat-fill" class="progress-fill" style="width:0%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span style="color:#f4c57a;">LOCK-ON MISSILES</span><span id="hud-missile-text">READY</span></div>
+          <div class="bar-track"><div id="hud-missile-fill" class="progress-fill" style="width:100%;"></div></div>
+        </div>
+      </div>
+
+      <div class="controls-hint">
+        WASD: FLY • SPACE/CLICK: FIRE • R-CLICK/E: LOCK MISSILES • SHIFT: BOOST • Q: ROLL • V: COCKPIT • C: PHOTO • T: ARCHITECT
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Dual-Thumb Controls -->
+  <div id="touch-controls">
+    <div id="touch-pad"><div id="touch-knob"></div></div>
+    <div id="touch-aim-pad">AIM</div>
+    <div class="touch-buttons">
+      <button id="t-autofire" class="touch-btn active-toggle">AUTO: ON</button>
+      <button id="t-missile" class="touch-btn missile">LOCK</button>
+      <button id="t-roll" class="touch-btn roll">ROLL</button>
+      <button id="t-boost" class="touch-btn boost">BOOST</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/engine.js"></script>
+</body>
+</html>
