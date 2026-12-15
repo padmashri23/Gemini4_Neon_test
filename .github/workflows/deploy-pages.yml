@@ -1,5 +1,4 @@
 name: Deploy Nebula Runner to GitHub Pages
-
 # Deploys static game root (index.html, css/, js/, vendor/) to GitHub Pages
 on:
   push:
