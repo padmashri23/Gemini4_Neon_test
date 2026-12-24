@@ -13,7 +13,6 @@
   --font-display: 'Orbitron', system-ui, -apple-system, sans-serif;
   --font-ui: 'Rajdhani', system-ui, -apple-system, sans-serif;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 
 html, body {
