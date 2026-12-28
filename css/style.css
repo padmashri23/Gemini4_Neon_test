@@ -62,7 +62,6 @@ canvas { display: block; width: 100%; height: 100%; }
   transform: scale(1.32);
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 /* 2D Lock-On Brackets */
 #lock-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 38; overflow: hidden; }
 .lock-bracket {
