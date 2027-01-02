@@ -81,7 +81,6 @@ canvas { display: block; width: 100%; height: 100%; }
   from { transform: translate(-50%, -50%) rotate(45deg) scale(1.7); opacity: 0.2; }
   to { transform: translate(-50%, -50%) rotate(45deg) scale(1); opacity: 1; }
 }
-
 /* Graze / Deflect Popup */
 #graze-popup {
   position: fixed; top: 33%; left: 50%;
